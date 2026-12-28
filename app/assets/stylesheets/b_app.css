@@ -64,8 +64,8 @@ main { grid-column: 2; min-width: 0; }
 .avatar { width: 33px; height: 33px; border-radius: 50%; border: 1px solid #d9dfda; background: var(--green-soft); color: var(--green-dark); font-size: 12px; font-weight: 800; }
 .account-menu { position: relative; }
 .account-menu-list { position: absolute; top: calc(100% + 8px); right: 0; min-width: 210px; border: 1px solid var(--line); border-radius: 12px; background: #fffefa; box-shadow: 0 12px 32px rgba(49,88,77,.14); padding: 6px; display: flex; flex-direction: column; z-index: 20; }
-.account-menu-list button { border: 0; border-radius: 8px; background: transparent; color: var(--ink); padding: 11px 12px; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer; }
-.account-menu-list button:hover, .account-menu-list button:focus-visible { background: var(--green-soft); }
+.account-menu-list button, .account-menu-list a { border: 0; border-radius: 8px; background: transparent; color: var(--ink); padding: 11px 12px; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer; }
+.account-menu-list a:hover, .account-menu-list a:focus-visible, .account-menu-list button:hover, .account-menu-list button:focus-visible { background: var(--green-soft); }
 .account-menu-list small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; }
 .mobile-brand { display: none; }
 .content { padding: 44px 46px 64px; max-width: 1440px; margin: 0 auto; }
@@ -530,3 +530,12 @@ main { grid-column: 2; min-width: 0; }
 .turbo-progress-bar { background: var(--green); }
 .picker-footer .plan-total { color: inherit; font-size: inherit; }
 .record-mode small span { font: inherit; color: inherit; }
+
+.password-form { display: grid; gap: 14px; text-align: left; }
+.password-form label { display: block; font-size: 11px; font-weight: 800; }
+/* 16px keeps iOS from zooming in on the field. */
+.password-form input { display: block; width: 100%; margin-top: 6px; border: 1px solid #dfe3df; border-radius: 9px; background: #fafaf7; padding: 11px; font-size: 16px; font-weight: 500; outline: none; }
+.password-form input:focus { border-color: var(--green); }
+.password-form small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 500; }
+.signin-notice { border-radius: 9px; background: var(--green-soft); color: var(--green-dark); padding: 10px; font-size: 11px; }
+.password-card { max-width: 440px; margin: 0 auto; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); padding: 27px; }

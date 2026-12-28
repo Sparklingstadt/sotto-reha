@@ -1,0 +1,14 @@
+<% content_for :title, "IDとパスワードの設定" %>
+<main class="signin-page">
+  <section class="signin-card">
+    <div class="signin-brand"><span class="brand-mark"><span></span></span><div><b>そっと、リハ</b><small>わたしのペースで</small></div></div>
+    <p class="eyebrow">WELCOME</p>
+    <h1><%= @user.new_record? ? "はじめる" : "パスワード再設定" %></h1>
+    <p class="signin-copy">ログインに使うパスワードを決めてください。</p>
+    <%= form_with model: @user, scope: :user, url: setup_path, method: :patch, class: "password-form" do |form| %>
+      <%= hidden_field_tag :token, params[:token], id: nil %>
+      <%= render "shared/password_fields", form:, user: @user, fixed_id: @user.persisted? %>
+      <button class="github-signin">設定する</button>
+    <% end %>
+  </section>
+</main>

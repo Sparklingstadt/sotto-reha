@@ -63,6 +63,13 @@ class LegacyImportTest < ActiveSupport::TestCase
     assert_equal 2, user.daily_records.count
   end
 
+  test "imports into a password user" do
+    user = create_password_user
+
+    assert_equal :imported, LegacyImport.new(@url, accounts: { "100" => "taro" }).call.sole.status
+    assert_equal [ 2, "taro", 1 ], [ user.daily_records.count, user.reload.login_id, User.count ]
+  end
+
   test "replaces the untouched data of a first sign-in" do
     user = create_user
 

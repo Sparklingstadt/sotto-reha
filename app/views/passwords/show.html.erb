@@ -1,0 +1,11 @@
+<% content_for :title, "IDとパスワード" %>
+<%= page_heading title: "IDとパスワード", eyebrow: "ACCOUNT", css: "centered-heading", description: "変更すると、ほかの端末ではログインし直しになります。" %>
+<section class="password-card">
+  <%= form_with model: Current.user, scope: :user, url: password_path, method: :patch, class: "password-form" do |form| %>
+    <% if Current.user.password_digest_was.present? %>
+      <label>今のパスワード<%= password_field_tag "user[current_password]", nil, required: true, autocomplete: "current-password", id: "user_current_password" %></label>
+    <% end %>
+    <%= render "shared/password_fields", form:, user: Current.user, fixed_id: false %>
+    <button class="primary-button">保存する</button>
+  <% end %>
+</section>

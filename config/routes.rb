@@ -4,9 +4,13 @@ Rails.application.routes.draw do
   root to: redirect("/calendar", status: 302)
 
   get "signin" => "sessions#new"
+  post "signin" => "password_sessions#create"
   delete "signout" => "sessions#destroy"
   get "auth/github/callback" => "sessions#create"
   get "auth/failure" => "sessions#failure"
+
+  resource :setup, only: %i[show update]
+  resource :password, only: %i[show update]
 
   resources :passkeys, only: :create do
     post :options, on: :collection
