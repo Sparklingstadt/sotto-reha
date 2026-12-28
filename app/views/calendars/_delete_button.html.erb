@@ -1,0 +1,3 @@
+<% message = "#{slash_date(@date)}の体調・トレーニング・日記の記録を削除しますか？" %>
+<% message += "\n通院日の登録は残ります。" if @record.is_appointment? %>
+<%= button_to "この日の記録を削除", record_path(@date), method: :delete, class: "danger-button", form: { data: { turbo_confirm: message } } %>

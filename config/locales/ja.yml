@@ -1,0 +1,14 @@
+ja:
+  activerecord:
+    attributes:
+      rehab_menu:
+        name: メニュー名
+        description: 内容・やり方
+        intensity: 負荷
+        duration: 時間（分）
+    errors:
+      models:
+        rehab_menu:
+          attributes:
+            duration:
+              inclusion: は1〜120で入力してください

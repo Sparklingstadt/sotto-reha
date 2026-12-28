@@ -1,0 +1,50 @@
+<% content_for :title, "受診ノート" %>
+<% stats = @report.stats %>
+<% next_visit, last_visit = @report.next_appointment, @report.last_appointment %>
+<section class="visit-view">
+  <%= page_heading title: "受診ノート", eyebrow: "VISIT NOTE", css: "visit-heading",
+        description: "これまでの記録と、診察で伝えたいことをひとつにまとめます。" do %>
+    <div class="visit-actions" data-controller="print"><button type="button" class="outline-button" data-action="print#print">印刷・PDF保存</button></div>
+  <% end %>
+  <div class="appointment-strip">
+    <div><span>次回の通院日</span><b><%= next_visit ? l(next_visit.date, format: "%Y年%-m月%-d日(%a)") : "未登録" %></b><% if last_visit %><small>前回：<%= slash_date(last_visit.date) %></small><% end %></div>
+    <%= link_to "カレンダーで通院日を設定", calendar_path(date: Date.current) %>
+  </div>
+  <div class="visit-grid">
+    <div class="visit-main">
+      <section class="visit-card">
+        <div class="card-title"><span>01</span><div><p class="eyebrow">30 DAYS SUMMARY</p><h2>最近30日間のまとめ</h2></div></div>
+        <div class="visit-stats">
+          <div><small>記録</small><b><%= stats.count %>日</b></div>
+          <div><small>体調</small><b><%= one_decimal(stats.condition, stats.count.positive?) %> / 5</b></div>
+          <div><small>気分</small><b><%= one_decimal(stats.mood, stats.count.positive?) %> / 5</b></div>
+          <div><small>運動負荷</small><b><%= stats.load.zero? ? "–" : stats.load %></b></div>
+        </div>
+        <div class="compact-trend"><%= render "trends/chart", chart: TrendsHelper::TrendChart.new(@report.trend_points("month")) %></div>
+      </section>
+      <section class="visit-card visit-memo-card">
+        <div class="card-title"><span>02</span><div><p class="eyebrow">VISIT MEMO</p><h2>受診メモ</h2></div></div>
+        <p class="visit-memo-help">診察で伝えたいこと、薬の変化、次回までに確認したいことなどを自由に残せます。</p>
+        <%= form_with model: Current.user, url: visit_path, method: :patch, data: { controller: "counter" } do |form| %>
+          <%= form.text_area :visit_note, maxlength: User::VISIT_NOTE_LIMIT, placeholder: "例：朝のめまいが増えたことを相談する。薬を飲んだ後の眠気について聞く。", aria: { label: "受診メモ" }, data: { counter_target: "input", action: "counter#update" } %>
+          <div class="visit-memo-footer"><small><span data-counter-target="count"><%= Current.user.visit_note.length %></span> / <%= User::VISIT_NOTE_LIMIT %>文字</small><button class="primary-button">メモを保存</button></div>
+        <% end %>
+      </section>
+    </div>
+    <aside class="visit-side">
+      <section class="visit-card">
+        <div class="card-title"><span>03</span><div><p class="eyebrow">KEY NOTES</p><h2>伝えておきたい日記</h2></div></div>
+        <% if (diaries = @report.latest_diaries).any? %>
+          <div class="diary-list">
+            <% diaries.each do |record| %>
+              <article><time datetime="<%= record.date %>"><%= slash_date(record.date) %></time><div><span><%= ApplicationHelper::CONDITION_FACES[record.condition - 1] %></span><p><%= record.note %></p></div></article>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="empty-copy">日記を保存すると、直近の内容がここにまとまります。</p>
+        <% end %>
+      </section>
+      <section class="visit-card safety-card"><p class="eyebrow">FOR YOUR SAFETY</p><h2>診察時に共有するもの</h2><ul><li>お薬手帳・服薬状況</li><li>睡眠時間と気分の変化</li><li>めまい・失神の有無</li><li>運動後に悪化した症状</li></ul><p>薬の変更や中断は、必ず主治医と相談してください。</p></section>
+    </aside>
+  </div>
+</section>

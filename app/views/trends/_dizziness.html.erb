@@ -1,0 +1,25 @@
+<% input_format = report.yearly? ? "%Y-%m" : "%Y-%m-%d" %>
+<section class="dizziness-card" data-controller="dizziness">
+  <div class="dizziness-heading"><div><p class="eyebrow">DIZZINESS LOG</p><h2>めまいの記録</h2><p><%= report.yearly? ? "月ごとの、めまいがあった日数" : "日ごとのめまいの強さ" %></p></div><div class="dizziness-summary"><span>あった日 <b><%= report.symptom_days %>日</b></span><span>強い日 <b><%= report.strong_days %>日</b></span></div></div>
+  <%= form_with url: trends_path, method: :get, class: "dizziness-period-control", data: { controller: "autosubmit", action: "keydown.enter->autosubmit#ignore" } do %>
+    <input type="hidden" name="range" value="<%= report.range %>">
+    <button name="go" value="<%= report.previous_cursor %>" class="period-previous" aria-label="前の期間を表示">‹</button>
+    <label class="period-date-field">
+      <span><%= report.yearly? ? "基準月" : "期間の最終日" %></span>
+      <span class="period-date-input">
+        <input type="<%= report.yearly? ? "month" : "date" %>" name="until" value="<%= report.cursor.strftime(input_format) %>" max="<%= Date.current.strftime(input_format) %>" data-action="autosubmit#submit">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v3M17 3v3M4.5 9h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /></svg>
+      </span>
+    </label>
+    <%= tag.button "›", name: "go", value: report.next_cursor, class: "period-next", aria: { label: "次の期間を表示" }, disabled: report.latest? %>
+    <%= tag.button "最新", name: "go", value: Date.current, class: "latest-period", disabled: report.latest? %>
+  <% end %>
+  <p class="dizziness-period-label">表示期間：<%= dizziness_period(report) %></p>
+  <div class="dizziness-selection" role="status" aria-live="polite" data-dizziness-target="selection"><span>棒をタップすると詳細を表示します</span></div>
+  <div class="dizziness-bars <%= report.range %>" role="group" aria-label="めまいがあった日と強さのグラフ">
+    <% report.points.each_with_index do |point, index| %>
+      <button type="button" class="dizziness-column" title="<%= point.display_date %>：<%= point.detail %>" aria-label="<%= point.display_date %>、<%= point.detail %>" aria-pressed="false" data-dizziness-target="bar" data-action="dizziness#select" data-date="<%= point.display_date %>" data-detail="<%= point.detail %>"><div class="dizziness-track"><span class="<%= dizziness_bar_class(point.value, report.range) %>" style="height: <%= dizziness_bar_height(point.value, report.max_value) %>%"></span></div><% if label_shown?(index, report.points.size) %><small><%= point.label %></small><% end %></button>
+    <% end %>
+  </div>
+  <div class="dizziness-legend"><span><i class="dizzy-none"></i>なし</span><% unless report.yearly? %><span><i class="dizzy-present"></i>少し・中くらい</span><span><i class="dizzy-strong"></i>強い</span><% end %></div>
+</section>

@@ -1,0 +1,11 @@
+#!/bin/bash -e
+
+# If running the rails server then create or migrate existing database
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare
+fi
+
+# Hosts such as Render and Vercel choose the public port through PORT.
+export HTTP_PORT="${HTTP_PORT:-${PORT:-80}}"
+
+exec "${@}"

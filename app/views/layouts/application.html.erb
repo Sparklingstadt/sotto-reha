@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head><%= render "layouts/head" %></head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <%= link_to calendar_path, class: "brand", aria: { label: "カレンダーへ" } do %>
+          <span class="brand-mark"><span></span></span><span><b>そっと、リハ</b><small>わたしのペースで</small></span>
+        <% end %>
+        <nav aria-label="メインメニュー"><% navigation_items.each do |item| %><%= navigation_link(item) %><% end %></nav>
+        <div class="sidebar-message"><span>ひと休みも大切です</span>このアプリの気づきは診断ではありません。薬の変更や中断は自己判断せず、主治医に相談してください。</div>
+      </aside>
+      <main>
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark"><span></span></span><span><b>そっと、リハ</b></span></div>
+          <div class="today-label"><span class="status-dot"></span><%= Date.current.strftime("%-m月%-d日") %>、今日も自分のペースで</div>
+          <%= render "layouts/account_menu" %>
+        </header>
+        <div class="content"><%= yield %></div>
+      </main>
+      <nav class="mobile-nav" aria-label="モバイルメニュー"><% navigation_items.each do |item| %><%= navigation_link(item, mobile: true) %><% end %></nav>
+      <%= render "shared/toast" %>
+      <template id="toast-template"><div class="toast" role="status" data-controller="toast">✓ <span></span></div></template>
+    </div>
+  </body>
+</html>

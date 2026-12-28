@@ -1,0 +1,33 @@
+<% content_for :title, "体調グラフ" %>
+<% stats = @report.stats %>
+<section class="trends-view">
+  <%= page_heading title: "体調グラフ", eyebrow: "HEALTH TRENDS", description: "体調とこころの波を、診察で振り返りやすい形にまとめます。" do %>
+    <%= link_to "受診ノートを見る →", visit_path, class: "outline-button" %>
+  <% end %>
+  <%= turbo_frame_tag "trends", class: "app-frame", data: { turbo_action: "advance" } do %>
+    <%= form_with url: trends_path, method: :get, class: "range-tabs" do %>
+      <% if @until %><input type="hidden" name="until" value="<%= @dizziness.cursor %>"><% end %>
+      <% TrendsHelper::RANGE_LABELS.each do |range, label| %>
+        <%= tag.button label, name: "range", value: range, class: { active: range == @range }, aria: { pressed: range == @range } %>
+      <% end %>
+    <% end %>
+    <div class="trend-summary">
+      <div><small>30日間の記録</small><b><%= stats.count %><span>日</span></b></div>
+      <div><small>平均体調</small><b><%= one_decimal(stats.condition, stats.count.positive?) %><span>/ 5</span></b></div>
+      <div><small>平均気分</small><b><%= one_decimal(stats.mood, stats.count.positive?) %><span>/ 5</span></b></div>
+      <div><small>平均睡眠</small><b><%= one_decimal(stats.sleep, stats.sleep.positive?) %><span>時間</span></b></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-heading"><div><h2><%= TrendsHelper::RANGE_TITLES[@range] %></h2><p>高いほど数値が上になります</p></div><div class="chart-legend"><span><i class="condition-key"></i>体調</span><span><i class="mood-key"></i>こころの波</span></div></div>
+      <%= render "trends/chart", chart: TrendsHelper::TrendChart.new(@report.trend_points(@range)) %>
+    </div>
+    <%= render "dizziness", report: @dizziness %>
+  <% end %>
+  <div class="insight-heading"><div><p class="eyebrow">RECORD ASSIST</p><h2>記録からの気づき</h2></div><span>診断ではありません</span></div>
+  <div class="insight-grid">
+    <% @report.insights.each do |insight| %>
+      <article class="insight-card <%= insight.tone %>"><span><%= ApplicationHelper::INSIGHT_MARKS[insight.tone] %></span><div><h3><%= insight.title %></h3><p><%= insight.body %></p></div></article>
+    <% end %>
+  </div>
+  <div class="medical-note"><b>大切なお知らせ</b><p>この機能は、記録の変化に気づくための補助です。躁・軽躁・うつ状態や起立性調節障害の状態を診断するものではありません。症状が強い、普段と大きく違う、自分を傷つけたい気持ちがある場合は、次回受診を待たず主治医や緊急窓口へ相談してください。</p><a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noreferrer">厚生労働省「まもろうよ こころ」</a></div>
+</section>

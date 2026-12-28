@@ -1,0 +1,45 @@
+<div class="record-editor" data-record-target="editor" <%= "hidden" if @record.has_health_record? %>>
+  <%= form_with url: record_path(@date), method: :patch, scope: :record, data: { record_target: "form", action: "submit->record#keepDraft" } do |form| %>
+    <%= form.hidden_field :task_ids, value: @record.task_ids.join(","), data: { record_target: "taskIds" } %>
+    <div data-record-target="training" <%= "hidden" if tasks.empty? %>>
+      <div class="record-mode"><span>トレーニング</span><small><span data-record-target="minutes"><%= tasks.sum(&:duration) %></span>分の目安</small></div>
+      <%# Every menu is here so that a draft can show the ones it chose. %>
+      <div class="task-checklist" data-record-target="checklist">
+        <% (tasks | @menus.values).each do |menu| %>
+          <% chosen = tasks.include?(menu) %>
+          <% done = chosen && @record.completed_ids.include?(menu.id) %>
+          <%= tag.label class: { done: }, hidden: !chosen, data: { record_target: "task", menu_id: menu.id, minutes: menu.duration } do %>
+            <%= check_box_tag "record[completed_ids][]", menu.id, done, id: nil, disabled: !chosen, data: { action: "record#toggleTask" } %>
+            <span class="custom-check">✓</span><span><b><%= menu.name %></b><small><%= menu.duration %>分 ・ <%= ApplicationHelper::INTENSITY_LABELS[menu.intensity] %></small></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+    <div class="empty-record" data-record-target="empty" <%= "hidden" if tasks.any? %>><span>○</span><b>トレーニングは未選択です</b><p>体調と日記だけでも記録できます。</p><button type="button" data-action="record#choosePlan">メニューを選ぶ</button></div>
+
+    <%= form.hidden_field :condition, value: @record.condition, data: { record_target: "condition" } %>
+    <div class="condition-field" role="group" aria-label="今日の体調"><label>今日の体調</label><div>
+      <% ApplicationHelper::CONDITION_FACES.each.with_index(1) do |face, value| %>
+        <%= tag.button face, type: "button", class: { active: @record.condition == value }, aria: { label: "体調 #{value}", pressed: @record.condition == value }, data: { record_target: "conditionButton", action: "record#selectCondition", value: } %>
+      <% end %>
+    </div></div>
+
+    <%= form.hidden_field :mood, value: @record.mood, data: { record_target: "mood" } %>
+    <div class="mood-field" role="group" aria-label="こころの波"><label>こころの波 <small>（低い〜高い）</small></label><div>
+      <% ApplicationHelper::MOOD_LABELS.each.with_index(1) do |label, value| %>
+        <%= tag.button value > 3 ? "+#{value - 3}" : value - 3, type: "button", title: label, class: { active: @record.mood == value }, aria: { label:, pressed: @record.mood == value }, data: { record_target: "moodButton", action: "record#selectMood", value: } %>
+      <% end %>
+    </div></div>
+
+    <div class="detail-fields">
+      <label>睡眠時間<%= form.number_field :sleep_hours, value: (plain_number(@record.sleep_hours) if @record.sleep_hours.positive?), min: 0, max: 24, step: 0.5, placeholder: "例 7", data: { record_target: "sleep" } %><span>時間</span></label>
+      <label>めまい<%= form.select :dizziness, options_for_select(DizzinessReport::LABELS.each_with_index.to_a, @record.dizziness), {}, data: { record_target: "dizziness" } %></label>
+    </div>
+    <label class="memo-field">この日の日記<%= form.text_area :note, value: @record.note, maxlength: DailyRecord::NOTE_LIMIT, placeholder: "気分、睡眠、めまい、できたことなどを残しましょう", data: { record_target: "note" } %></label>
+    <div class="editor-actions">
+      <% if @record.has_health_record? %><button type="button" class="cancel-button" data-action="record#cancel">キャンセル</button><% end %>
+      <button class="save-button">記録を保存する</button>
+    </div>
+  <% end %>
+  <%= render "delete_button" if @record.persisted? %>
+</div>

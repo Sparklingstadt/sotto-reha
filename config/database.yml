@@ -1,0 +1,17 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+# DATABASE_URL, when set, overrides these values in every environment.
+development:
+  <<: *default
+  database: sotto_reha_development
+
+test:
+  <<: *default
+  database: sotto_reha_test
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

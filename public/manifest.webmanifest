@@ -1,0 +1,17 @@
+{
+  "name": "そっと、リハ",
+  "short_name": "そっと、リハ",
+  "description": "体調・気分・リハビリ・通院を自分のペースで記録するアプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ed",
+  "theme_color": "#f6f4ed",
+  "icons": [
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

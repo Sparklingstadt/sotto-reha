@@ -1,0 +1,11 @@
+<% tasks = @record.tasks(@menus) %>
+<aside class="record-panel">
+  <div class="record-date"><span><%= @date.day %></span><div><%= l(@date, format: "%-m月 %A") %><small><%= @date == Date.current ? "今日" : "記録" %></small></div></div>
+  <div class="appointment-only">
+    <div><span>＋</span><div><b>通院日</b><small>未来の日も、通院予定だけ登録できます</small></div></div>
+    <%= button_to @record.is_appointment? ? "登録済み・解除する" : "この日を登録", appointment_record_path(@date),
+          method: :patch, params: { active: !@record.is_appointment? }, class: ("registered" if @record.is_appointment?) %>
+  </div>
+  <% if @record.has_health_record? %><%= render "result", tasks: %><% end %>
+  <%= render "editor", tasks: %>
+</aside>

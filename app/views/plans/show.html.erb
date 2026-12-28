@@ -1,0 +1,28 @@
+<% content_for :title, "メニュー選択" %>
+<%= tag.section class: "select-view", data: {
+      controller: "plan",
+      plan_draft_key_value: draft_key(@date),
+      plan_saved_value: @record.as_draft.to_json,
+      plan_calendar_url_value: calendar_path(date: @date)
+    } do %>
+  <%= page_heading title: "取り組むメニューを選ぶ", eyebrow: "TRAINING PLAN", css: "centered-heading",
+        description: "#{slash_date(@date)} のメニューです。軽い・標準・複雑から、1つ以上自由に選べます。" %>
+  <div class="menu-picker">
+    <% ApplicationHelper::INTENSITY_LABELS.each do |intensity, label| %>
+      <% items = @menus.select { |menu| menu.intensity == intensity } %>
+      <section class="picker-group">
+        <div class="picker-group-heading"><span class="<%= intensity_class(intensity) %>"><%= label %></span><small><%= items.size %>件</small></div>
+        <div class="picker-list">
+          <% items.each do |menu| %>
+            <button type="button" aria-pressed="false" data-plan-target="menu" data-action="plan#toggle" data-menu-id="<%= menu.id %>" data-minutes="<%= menu.duration %>"><span class="picker-check"></span><div><b><%= menu.name %></b><p><%= menu.description %></p></div><strong><%= menu.duration %><small>分</small></strong></button>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+  <div class="picker-footer">
+    <div><span><span data-plan-target="count">0</span>つ選択中・まだ保存されていません</span><b>合計 <span class="plan-total" data-plan-target="total">0</span>分</b></div>
+    <div><%= link_to "戻る", calendar_path(date: @date), class: "cancel-button" %><button type="button" class="primary-button" data-plan-target="apply" data-action="plan#apply" disabled>記録画面へ反映 <span>→</span></button></div>
+  </div>
+  <p class="safety-note">体調に不安がある場合は、無理をせず中止してください。医療者からの指示がある場合は、そちらを優先してください。</p>
+<% end %>

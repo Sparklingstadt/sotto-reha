@@ -1,0 +1,23 @@
+<% content_for :title, "ログイン" %>
+<main class="signin-page">
+  <section class="signin-card">
+    <div class="signin-brand">
+      <span class="brand-mark"><span></span></span>
+      <div><b>そっと、リハ</b><small>わたしのペースで</small></div>
+    </div>
+    <p class="eyebrow">WELCOME BACK</p>
+    <h1>記録をひらく</h1>
+    <p class="signin-copy">あなたのリハビリ記録は、ログインした本人だけが確認できます。</p>
+    <% if params[:error].present? %>
+      <p class="signin-error" role="alert"><%= params[:error] == "denied" ? "このGitHubアカウントではログインできません。" : "ログインを完了できませんでした。もう一度お試しください。" %></p>
+    <% end %>
+    <%= form_with url: "/auth/github", data: { turbo: false } do %>
+      <button class="github-signin">GitHubでログイン</button>
+    <% end %>
+    <div data-controller="passkey-signin" data-passkey-signin-options-url-value="<%= options_passkey_session_path %>" data-passkey-signin-url-value="<%= passkey_session_path %>" hidden>
+      <button type="button" class="passkey-signin" data-passkey-signin-target="button" data-action="passkey-signin#signIn">パスキーでログイン</button>
+      <p class="signin-error" role="alert" data-passkey-signin-target="error" hidden></p>
+    </div>
+    <small class="signin-note">ログイン情報と記録は、アプリのデータベースへ安全に保存されます。</small>
+  </section>
+</main>

@@ -1,0 +1,21 @@
+<div class="record-result" data-record-target="result">
+  <div class="result-heading">
+    <div><span><%= ApplicationHelper::CONDITION_FACES[@record.condition - 1] %></span><div><b>記録結果</b><small>保存された内容を表示しています</small></div></div>
+    <button type="button" data-action="record#edit">再編集</button>
+  </div>
+  <% if tasks.any? %>
+    <div class="result-section"><b>トレーニング</b>
+      <% tasks.each do |menu| %>
+        <div class="result-task"><span><%= @record.completed_ids.include?(menu.id) ? "✓" : "–" %></span><p><%= menu.name %><small><%= menu.duration %>分・<%= ApplicationHelper::INTENSITY_LABELS[menu.intensity] %></small></p></div>
+      <% end %>
+    </div>
+  <% end %>
+  <dl class="result-details">
+    <div><dt>体調</dt><dd><%= ApplicationHelper::CONDITION_FACES[@record.condition - 1] %> <%= @record.condition %> / 5</dd></div>
+    <div><dt>こころの波</dt><dd><%= ApplicationHelper::MOOD_LABELS[@record.mood - 1] %></dd></div>
+    <div><dt>睡眠</dt><dd><%= @record.sleep_hours.zero? ? "未記録" : "#{plain_number(@record.sleep_hours)}時間" %></dd></div>
+    <div><dt>めまい</dt><dd><%= DizzinessReport::LABELS[@record.dizziness] %></dd></div>
+  </dl>
+  <% if @record.note.present? %><div class="result-diary"><b>この日の日記</b><p><%= @record.note %></p></div><% end %>
+  <%= render "delete_button" %>
+</div>

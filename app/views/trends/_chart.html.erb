@@ -1,0 +1,18 @@
+<div class="chart-wrap">
+  <% unless chart.data? %><div class="chart-empty">この期間の記録はまだありません</div><% end %>
+  <svg class="trend-chart" viewBox="0 0 <%= chart.class::WIDTH %> <%= chart.class::HEIGHT %>" role="img" aria-label="体調と気分の折れ線グラフ">
+    <% (1..5).each do |value| %>
+      <line x1="<%= chart.class::LEFT %>" x2="<%= chart.class::WIDTH - chart.class::RIGHT %>" y1="<%= chart.y(value) %>" y2="<%= chart.y(value) %>" class="chart-grid" />
+      <text x="25" y="<%= chart.y(value) + 4 %>" class="chart-axis"><%= value %></text>
+    <% end %>
+    <% if chart.data? %>
+      <polyline points="<%= chart.line(:condition) %>" class="chart-line condition-line" />
+      <polyline points="<%= chart.line(:mood) %>" class="chart-line mood-line" />
+    <% end %>
+    <% chart.points.each_with_index do |point, index| %>
+      <% if point.condition %><circle cx="<%= chart.x(index) %>" cy="<%= chart.y(point.condition) %>" r="4" class="condition-dot" /><% end %>
+      <% if point.mood %><circle cx="<%= chart.x(index) %>" cy="<%= chart.y(point.mood) %>" r="4" class="mood-dot" /><% end %>
+      <% if label_shown?(index, chart.points.size) %><text x="<%= chart.x(index) %>" y="<%= chart.class::HEIGHT - 15 %>" class="chart-label" text-anchor="middle"><%= point.label %></text><% end %>
+    <% end %>
+  </svg>
+</div>

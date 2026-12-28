@@ -1,0 +1,36 @@
+<% content_for :title, "メニュー一覧" %>
+<section class="menus-view" data-controller="modal">
+  <%= page_heading title: "リハビリメニュー一覧", eyebrow: "MY REHAB MENU", css: "menu-heading",
+        description: "自分に合ったメニューを、いつでも追加・整理できます。" do %>
+    <button type="button" class="primary-button" data-action="modal#open"><span>＋</span>メニューを追加</button>
+  <% end %>
+  <div class="menu-summary">
+    <% ApplicationHelper::INTENSITY_LABELS.each do |intensity, label| %>
+      <span class="<%= intensity_class(intensity) %>"><i></i><%= label %> <b><%= @menus.count { |menu| menu.intensity == intensity } %></b></span>
+    <% end %>
+  </div>
+  <div class="menu-list">
+    <% @menus.each do |menu| %>
+      <article class="menu-row">
+        <span class="menu-tone <%= intensity_class(menu.intensity) %>"></span>
+        <div class="menu-main"><div><span class="intensity-tag <%= intensity_class(menu.intensity) %>"><%= ApplicationHelper::INTENSITY_LABELS[menu.intensity] %></span><b><%= menu.name %></b></div><p><%= menu.description %></p></div>
+        <div class="menu-duration"><b><%= menu.duration %></b><span>分</span></div>
+        <%= button_to "×", menu_path(menu), method: :delete, class: "delete-button", aria: { label: "#{menu.name}を削除" }, form: { data: { turbo_confirm: "「#{menu.name}」を削除しますか？" } } %>
+      </article>
+    <% end %>
+  </div>
+  <div class="modal-backdrop" data-modal-target="dialog" data-action="mousedown->modal#closeOnBackdrop keydown.esc->modal#close" <%= "hidden" if @menu.errors.empty? %>>
+    <%= form_with model: @menu, url: menus_path, class: "menu-form", role: "dialog", aria: { modal: true, label: "メニューを追加" } do |form| %>
+      <div class="form-heading"><div><p class="eyebrow">NEW MENU</p><h2>メニューを追加</h2></div><button type="button" aria-label="閉じる" data-action="modal#close">×</button></div>
+      <% if @menu.errors.any? %><p class="form-error" role="alert"><%= @menu.errors.full_messages.join("、") %></p><% end %>
+      <label>メニュー名<%= form.text_field :name, required: true, maxlength: 60, placeholder: "例：朝のやさしいストレッチ", data: { modal_target: "focus" } %></label>
+      <label>内容・やり方<%= form.text_area :description, maxlength: 180, placeholder: "無理のない範囲で行う内容を記入" %></label>
+      <div class="form-row">
+        <label>負荷<%= form.select :intensity, ApplicationHelper::INTENSITY_LABELS.invert %></label>
+        <label>時間（分）<%= form.number_field :duration, min: 1, max: 120, required: true %></label>
+      </div>
+      <p class="form-hint">医療者から指定された内容・回数がある場合は、その指示に合わせて登録してください。</p>
+      <div class="form-actions"><button type="button" data-action="modal#close">キャンセル</button><button class="primary-button">追加する</button></div>
+    <% end %>
+  </div>
+</section>

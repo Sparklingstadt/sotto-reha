@@ -1,0 +1,21 @@
+<% content_for :title, "カレンダー" %>
+<%# A frame keeps the scroll position while moving between days. %>
+<%= turbo_frame_tag "calendar", class: "app-frame", data: { turbo_action: "advance" } do %>
+  <%= tag.section class: "calendar-view", data: {
+        controller: "record",
+        record_draft_key_value: draft_key(@date),
+        record_saved_value: @record.as_draft.to_json,
+        record_clear_draft_value: flash[:saved_date] == @date.to_s,
+        record_plan_url_value: plan_path(date: @date)
+      } do %>
+    <%= page_heading title: "リハビリカレンダー", eyebrow: "MY CALENDAR", css: "calendar-heading",
+          description: "体調・トレーニング・通院の記録を、ひとつずつ積み重ねましょう。" do %>
+      <button type="button" class="primary-button" data-action="record#choosePlan"><span>＋</span>メニューを選ぶ</button>
+    <% end %>
+    <div class="calendar-layout">
+      <%= render "grid" %>
+      <%= render "panel" %>
+    </div>
+  <% end %>
+  <%= render "shared/toast" if turbo_frame_request? %>
+<% end %>

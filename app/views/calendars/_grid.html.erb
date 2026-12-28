@@ -1,0 +1,23 @@
+<% first_day = @month.beginning_of_week(:sunday) %>
+<div class="calendar-card">
+  <%= form_with url: calendar_path, method: :get, class: "month-control", data: { controller: "autosubmit" } do %>
+    <%= link_to "‹", calendar_path(date: @date, month: (@month << 1).strftime("%Y-%m")), aria: { label: "前の月" } %>
+    <label class="month-jump"><span>表示する月</span><input type="month" name="month" value="<%= @month.strftime("%Y-%m") %>" aria-label="表示する年月を選ぶ" data-action="autosubmit#submit"></label>
+    <%= link_to "›", calendar_path(date: @date, month: (@month >> 1).strftime("%Y-%m")), aria: { label: "次の月" } %>
+    <%= link_to "今月", calendar_path, class: "today-jump" %>
+  <% end %>
+  <div class="weekdays"><% %w[日 月 火 水 木 金 土].each do |day| %><span><%= day %></span><% end %></div>
+  <%= form_with url: calendar_path, method: :get, class: "calendar-grid" do %>
+    <% (first_day..first_day + 41).each do |date| %>
+      <% record = @records[date] %>
+      <%= tag.button name: "date", value: date, class: { outside: date.month != @month.month, today: date == Date.current, selected: date == @date },
+            aria: { label: date.strftime("%-m月%-d日"), current: ("date" if date == @date) } do %>
+        <span class="day-number"><%= date.day %></span>
+        <% if record&.has_health_record? %><span class="calendar-condition" title="体調 <%= record.condition %>"><%= ApplicationHelper::CONDITION_FACES[record.condition - 1] %></span><% end %>
+        <% if record&.is_appointment? %><span class="appointment-mark">通院</span><% end %>
+        <% if record&.has_health_record? && record.task_ids.any? %><span class="training-pill">運動</span><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <div class="calendar-legend"><span><i class="legend-today"></i>今日</span><span>🙂 体調</span><span><i class="legend-training"></i>運動</span><span><i class="legend-visit">＋</i>通院</span></div>
+</div>
