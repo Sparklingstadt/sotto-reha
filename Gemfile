@@ -19,6 +19,7 @@ gem "stimulus-rails"
 gem "omniauth-github"
 gem "omniauth-rails_csrf_protection"
 gem "webauthn"
+gem "bcrypt"
 
 # Japanese dates and validation messages
 gem "rails-i18n"

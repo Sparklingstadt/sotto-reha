@@ -1,10 +1,17 @@
 class SessionsController < ApplicationController
   layout "signin"
 
+  ERRORS = {
+    "denied" => "このGitHubアカウントではログインできません。",
+    "failed" => "ログインを完了できませんでした。もう一度お試しください。"
+  }.freeze
+
   allow_unauthenticated_access
 
   def new
-    redirect_to calendar_path if resume_session
+    return redirect_to(calendar_path) if resume_session
+
+    @error = ERRORS[params[:error]]
   end
 
   def create

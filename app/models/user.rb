@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include PasswordSignIn
+
   VISIT_NOTE_LIMIT = 5000
 
   has_many :sessions, dependent: :delete_all
@@ -12,21 +14,19 @@ class User < ApplicationRecord
 
   # New users start with the default menus. They are never added again, so a
   # user may delete all of them.
+  after_create { rehab_menus.create!(RehabMenu::DEFAULTS) }
+
   def self.sign_in_with_github(uid:, login:, name:)
-    transaction do
-      user = find_or_initialize_by(github_uid: uid.to_s)
-      first_time = user.new_record?
-      user.update!(github_login: login, name: name.presence)
-      user.rehab_menus.create!(RehabMenu::DEFAULTS) if first_time
-      user
-    end
+    find_or_initialize_by(github_uid: uid.to_s).tap { |user| user.update!(github_login: login, name: name.presence) }
   end
 
+  # Someone who signed in with GitHub stays bound to the allowlist, whichever
+  # way they sign in. Others were invited.
   def allowed?
-    GithubAllowlist.include?(github_login)
+    github_login.blank? || GithubAllowlist.include?(github_login)
   end
 
   def label
-    name.presence || github_login.presence || "わ"
+    name.presence || login_id.presence || github_login.presence || "わ"
   end
 end

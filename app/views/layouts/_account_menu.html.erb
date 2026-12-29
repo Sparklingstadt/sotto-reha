@@ -3,6 +3,7 @@
   <button type="button" class="avatar" aria-label="アカウントメニュー" aria-expanded="false" aria-haspopup="menu" title="<%= label %>としてログイン中" data-account-menu-target="button" data-action="account-menu#toggle"><%= label.first %></button>
   <div class="account-menu-list" role="menu" data-account-menu-target="list" hidden>
     <button type="button" role="menuitem" hidden data-controller="passkey-setup" data-passkey-setup-options-url-value="<%= options_passkeys_path %>" data-passkey-setup-url-value="<%= passkeys_path %>" data-action="passkey-setup#register account-menu#close">パスキーを設定<small>次回から顔認証・指紋でログイン</small></button>
+    <%= link_to password_path, role: "menuitem" do %><%= Current.user.password_digest? ? "パスワードを変更" : "IDとパスワードを設定" %><% end %>
     <%= form_with url: signout_path, method: :delete, style: "display: contents" do %>
       <button role="menuitem">ログアウト</button>
     <% end %>

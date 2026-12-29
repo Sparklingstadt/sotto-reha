@@ -4,15 +4,17 @@ require "pg"
 # TypeScript version. That database is only read. Everything is written in one
 # transaction, so a failure leaves nothing half done.
 #
-# Users are matched by GitHub account. Someone who already keeps records here is
+# Users are matched by GitHub account, or by `accounts`, which maps a legacy
+# GitHub user number to the ID of someone who signs in with a password. Someone who already keeps records here is
 # skipped unless `overwrite` is set, which replaces their data.
 class LegacyImport
   DEFAULT_MENUS_KEY = "default_menus_initialized_v1"
 
   Result = Data.define(:label, :status, :menus, :records)
 
-  def initialize(url, overwrite: false)
+  def initialize(url, overwrite: false, accounts: {})
     @url = url
+    @accounts = accounts
     @overwrite = overwrite
   end
 
@@ -51,8 +53,9 @@ class LegacyImport
   end
 
   def import_user(row)
-    user = User.find_or_initialize_by(github_uid: row["github_uid"])
-    label = row["name"].presence || "GitHub ##{row["github_uid"]}"
+    login_id = @accounts[row["github_uid"]]
+    user = login_id ? User.find_by!(login_id:) : User.find_or_initialize_by(github_uid: row["github_uid"])
+    label = [ row["name"].presence, "GitHub ##{row["github_uid"]}", login_id ].compact.join(" / ")
     if user.persisted? && in_use?(user) && !@overwrite
       return Result.new(label:, status: :skipped, menus: 0, records: 0)
     end

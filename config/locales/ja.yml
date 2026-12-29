@@ -6,8 +6,21 @@ ja:
         description: 内容・やり方
         intensity: 負荷
         duration: 時間（分）
+      user:
+        login_id: ID
+        password: パスワード
+        password_confirmation: パスワード（確認）
     errors:
       models:
+        user:
+          attributes:
+            login_id:
+              invalid: は半角の英小文字・数字・記号（. _ -）で3〜30文字にしてください
+            password:
+              too_long_in_bytes: が長すぎます
+              same_as_login_id: はIDと違うものにしてください
+            password_confirmation:
+              confirmation: がパスワードと一致しません
         rehab_menu:
           attributes:
             duration:
