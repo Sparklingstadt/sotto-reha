@@ -1,5 +1,11 @@
 #!/bin/bash -e
 
+# Neon's DATABASE_URL goes through PgBouncer, which cannot hold the session
+# locks that migrations take. Connect directly when that address is given.
+if [ -n "${DATABASE_URL_UNPOOLED:-}" ]; then
+  export DATABASE_URL="$DATABASE_URL_UNPOOLED"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
